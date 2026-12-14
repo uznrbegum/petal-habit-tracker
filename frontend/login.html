@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FAECCF">
+  <title>Log in — PETALS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head><body class="auth-page"><main class="auth-layout">
+  <a class="auth-brand" href="/"><img src="{% static 'assets/lily.svg' %}" alt="" class="auth-lily"><span>PETALS<small>SMALL HABITS. BIG CHANGES.</small></span></a>
+  <section class="auth-card"><p class="section-kicker">A LITTLE SPACE FOR YOU</p><h1>Welcome <em>back.</em></h1><p class="auth-intro">Pick up where you left off, one small step at a time.</p>
+    <form id="auth-form" data-mode="login"><label>Username<input name="username" autocomplete="username" required autofocus></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><p id="auth-error" class="form-error" role="alert"></p><button class="primary-button auth-submit" type="submit">Log in</button></form>
+    <p class="auth-switch">New to PETALS? <a href="/register.html">Create your account</a></p>
+  </section><p class="auth-note">A little progress, every day.</p>
+</main><script src="{% static 'js/api.js' %}"></script><script src="{% static 'js/auth.js' %}"></script></body></html>

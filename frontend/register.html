@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FAECCF">
+  <title>Create account — PETALS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head><body class="auth-page"><main class="auth-layout">
+  <a class="auth-brand" href="/"><img src="{% static 'assets/lily.svg' %}" alt="" class="auth-lily"><span>PETALS<small>SMALL HABITS. BIG CHANGES.</small></span></a>
+  <section class="auth-card"><p class="section-kicker">YOUR NEXT CHAPTER</p><h1>Let’s begin <em>gently.</em></h1><p class="auth-intro">Create a space for the small things that matter.</p>
+    <form id="auth-form" data-mode="register"><label>Choose a username<input name="username" autocomplete="username" minlength="3" maxlength="150" required autofocus></label><label>Email address<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required><small class="field-hint">Use at least 8 characters.</small></label><p id="auth-error" class="form-error" role="alert"></p><button class="primary-button auth-submit" type="submit">Create account</button></form>
+    <p class="auth-switch">Already have an account? <a href="/login.html">Log in</a></p>
+  </section><p class="auth-note">A little progress, every day.</p>
+</main><script src="{% static 'js/api.js' %}"></script><script src="{% static 'js/auth.js' %}"></script></body></html>

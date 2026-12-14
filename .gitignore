@@ -1,0 +1,26 @@
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python environments and generated files
+.venv/
+venv/
+**/.venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Local databases and collected static output
+*.sqlite3
+*.sqlite3-journal
+staticfiles/
+**/staticfiles/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

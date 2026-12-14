@@ -1,4 +1,4 @@
-// Central place for PETALS API requests and local MVP token handling.
+// Central place for PETAL API requests and local MVP token handling.
 const PetalsAPI = (() => {
   const TOKEN_KEY = "petals.tokens";
 
@@ -19,7 +19,7 @@ const PetalsAPI = (() => {
     try {
       response = await fetch(path, { ...options, headers });
     } catch {
-      throw new Error("The PETALS server could not be reached. Check that it is running on port 8000.");
+      throw new Error("The PETAL server could not be reached. Check that it is running on port 8000.");
     }
 
     if (response.status === 401 && allowRefresh && tokens?.refresh && !path.includes("/auth/")) {

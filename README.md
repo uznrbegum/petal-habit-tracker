@@ -1,8 +1,8 @@
-# PETALS
+# PETAL
 
 **A gentle habit tracker for building a steadier daily rhythm.**
 
-PETALS is a personal habit tracking application built as a full stack portfolio project. It gives each account a private place to manage small recurring habits, record daily completions, and review progress across the week. Its calm, botanical interface is designed to make consistency feel approachable: focus on one small step at a time.
+PETAL is a personal habit tracking application built as a full stack portfolio project. It gives each account a private place to manage small recurring habits, record daily completions, and review progress across the week. Its calm, botanical interface is designed to make consistency feel approachable: focus on one small step at a time.
 
 ## Contents
 
@@ -12,6 +12,7 @@ PETALS is a personal habit tracking application built as a full stack portfolio 
 - [Project structure](#project-structure)
 - [Application architecture](#application-architecture)
 - [Installation and setup](#installation-and-setup)
+- [Environment variables](#environment-variables)
 - [API](#api)
 - [Testing](#testing)
 - [Design system](#design-system)
@@ -41,7 +42,7 @@ There are no screenshots included in the repository yet. This section can be upd
 | Simple JWT | Access and refresh token authentication |
 | SQLite | Local relational database |
 | HTML templates | Dashboard, login, and registration pages rendered by Django |
-| CSS | Responsive layout and PETALS design system |
+| CSS | Responsive layout and PETAL design system |
 | Vanilla JavaScript | Browser interactions and `fetch()` API communication |
 
 The frontend is served from the same Django origin as the API. No separate frontend development server or JavaScript framework is used.
@@ -137,6 +138,19 @@ python -c 'import secrets; print(secrets.token_urlsafe(48))'
 
 The example enables Django debug mode for local development and allows `127.0.0.1` and `localhost`. Do not commit `backend/.env`.
 
+## Environment variables
+
+The backend loads these values from `backend/.env`:
+
+| Variable | Purpose | Example/default |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | Django signing and cryptographic operations; set a private random value for local use. | Safe placeholder in `.env.example` |
+| `DJANGO_DEBUG` | Enables Django debug mode for local development. | `True` in `.env.example` |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hosts accepted by Django. | `127.0.0.1,localhost` |
+| `DJANGO_CORS_ALLOWED_ORIGINS` | Optional comma-separated origins for cross-origin requests. The app's frontend and API normally share one origin. | Defaults to local port `5500` origins in settings |
+
+Keep the real `backend/.env` private. The committed `.env.example` contains only a replace-me secret placeholder.
+
 ### 4. Apply database migrations
 
 ```bash
@@ -153,7 +167,7 @@ Open **<http://127.0.0.1:8000/>**. Django serves the dashboard, account pages, A
 
 ## API
 
-All API routes are under `/api/`. Unless noted, routes require a valid JWT access token in the `Authorization: Bearer <access-token>` header.
+All API routes are under `/api/`. Registration, login, and token refresh are public. Logout, account details, habits, completions, and dashboard routes require a valid JWT access token in the `Authorization: Bearer <access-token>` header.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -188,18 +202,18 @@ Verified during documentation preparation: Django system checks passed, all **11
 
 ## Design system
 
-PETALS uses a warm Vanilla Pistachio palette with muted rose accents. Vanilla provides the main page surfaces, pistachio supports cards and progress areas, muted pink highlights primary actions and completion states, and deep sage anchors navigation and botanical details.
+PETAL uses a light botanical palette. Soft white and cream white form the page and card surfaces, pale pistachio and soft green add restrained detail, and petal pink and dusty rose bring warmth to actions and selected states. Warm cocoa keeps text readable while green remains a subtle supporting color.
 
 | Color | Hex | Role |
 | --- | --- | --- |
-| Vanilla Cream | `#FFF9F0` | Main page background and large surfaces |
-| Soft Vanilla | `#F8F0E3` | Secondary light surfaces |
-| Pistachio | `#C6C9A5` | Secondary cards and progress backgrounds |
-| Deep Sage | `#858B69` | Sidebar, navigation, and icons |
-| Muted Pink | `#D9A6A6` | Primary actions, selected and completion accents |
-| Rosewood | `#A96F75` | Deeper pink details and emphasis |
-| Cocoa | `#62534B` | Main text |
-| Soft Taupe | `#A99A8B` | Secondary text |
+| Soft White | `#FFFCFA` | Main page background |
+| Cream White | `#F8F5F2` | Cards and secondary surfaces |
+| Pale Pistachio | `#DCE6D5` | Selected cards, progress areas, and subtle details |
+| Soft Green | `#C8D8C0` | Light navigation and botanical details |
+| Petal Pink | `#E5B5C0` | Primary actions and selected states |
+| Dusty Rose | `#C98F9D` | Action hover states and small emphasis |
+| Deep Rose | `#A96F7B` | Deeper pink details |
+| Warm Cocoa | `#62534B` | Main text |
 
 The interface pairs serif display headings with sans-serif body text, rounded cards, restrained shadows, and a small lily SVG mark.
 
@@ -215,4 +229,4 @@ These are ideas for future development, not features currently included:
 
 ## Author
 
-PETALS is presented as a personal software development portfolio project.
+PETAL is presented as a personal software development portfolio project.

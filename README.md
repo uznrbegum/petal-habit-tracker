@@ -1,58 +1,109 @@
+<div align="center">
+
 # PETAL
 
-**A gentle habit tracker for building a steadier daily rhythm.**
+### Small habits. Big changes.
 
-PETAL is a personal habit tracking application built as a full stack portfolio project. It gives each account a private place to manage small recurring habits, record daily completions, and review progress across the week. Its calm, botanical interface is designed to make consistency feel approachable: focus on one small step at a time.
+A calm, personal space to build daily routines, check in on small wins, and see your progress grow across the week.
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-62534B?style=flat-square&logo=python&logoColor=FFF9F0)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-5.1%2B-858B69?style=flat-square&logo=django&logoColor=FFF9F0)](https://www.djangoproject.com/)
+[![Django REST Framework](https://img.shields.io/badge/API-Django%20REST-A96F75?style=flat-square)](https://www.django-rest-framework.org/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite-C6C9A5?style=flat-square&logo=sqlite&logoColor=62534B)](https://www.sqlite.org/)
+[![Vanilla JavaScript](https://img.shields.io/badge/Frontend-Vanilla%20JavaScript-D9A6A6?style=flat-square&logo=javascript&logoColor=62534B)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/petal-dashboard.png" alt="PETAL dashboard showing daily habits and weekly progress" width="100%">
+</p>
+
+<p align="center"><em>Your space to grow, one habit at a time.</em></p>
+
+---
 
 ## Contents
 
 - [Features](#features)
-- [Screenshots](#screenshots)
 - [Technology stack](#technology-stack)
-- [Project structure](#project-structure)
+- [Development Journey & Key Improvements](#development-journey--key-improvements)
 - [Application architecture](#application-architecture)
-- [Installation and setup](#installation-and-setup)
-- [Environment variables](#environment-variables)
-- [API](#api)
-- [Testing](#testing)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [API overview](#api-overview)
 - [Design system](#design-system)
+- [Verification](#verification)
 - [Future improvements](#future-improvements)
-- [Author](#author)
 
 ## Features
 
-- **Account access:** create an account, sign in with JWT authentication, refresh access tokens, and log out.
-- **Personal habit list:** each new account starts with six suggested habits. Add, edit, and delete habits, with user-specific access enforced by the API.
-- **Daily check-ins:** mark a habit complete for a selected day and change or remove its completion record.
-- **Progress at a glance:** view the number and percentage of habits completed today, plus daily completion percentages for Monday through Sunday.
-- **Responsive interface:** the dashboard and account pages use the same responsive visual system and are served by Django.
-- **Settings view:** review the signed-in account details in the dashboard settings dialog.
-
-## Screenshots
-
-There are no screenshots included in the repository yet. This section can be updated when project screenshots are added.
+- **Personal accounts:** register, sign in, refresh JWT access tokens, and log out.
+- **Private habit lists:** each new account receives six starter habits; create, edit, and delete habits within your own account.
+- **Daily check-ins:** complete a habit for the selected day, with completion data saved in the database.
+- **Daily overview:** see completed and active habit counts, a completion percentage, and a circular progress indicator.
+- **Weekly progress:** review Monday-to-Sunday completion percentages and a weekly average.
+- **Account settings:** view the signed-in account details in a dashboard dialog.
+- **Responsive navigation and layout:** Django-served dashboard, login, and registration pages adapt to smaller screens.
 
 ## Technology stack
 
-| Technology | Purpose |
+| Area | Technologies |
 | --- | --- |
-| Python | Backend language |
-| Django | Application configuration, page delivery, and server-side framework |
-| Django REST Framework | JSON API, serializers, permissions, and viewsets |
-| Simple JWT | Access and refresh token authentication |
-| SQLite | Local relational database |
-| HTML templates | Dashboard, login, and registration pages rendered by Django |
-| CSS | Responsive layout and PETAL design system |
-| Vanilla JavaScript | Browser interactions and `fetch()` API communication |
+| Backend | Python, Django, Django REST Framework, Simple JWT |
+| Frontend | Django HTML templates, CSS, vanilla JavaScript, Fetch API |
+| Database | SQLite |
+| Configuration | Environment variables via `python-dotenv`; `django-cors-headers` for configured cross-origin requests |
+| Testing | Django test framework; Node.js for optional JavaScript syntax checks |
 
-The frontend is served from the same Django origin as the API. No separate frontend development server or JavaScript framework is used.
+The frontend and API share one Django origin. There is no separate frontend development server or frontend framework.
+
+## Development Journey & Key Improvements
+
+The repository history is short, so the distinction between committed milestones and current local work is important.
+
+1. **Full-stack foundation — `cd5d671` (`Prepare PETALS portfolio documentation`).** The initial project commit introduced the Django project and habits app, SQLite-backed models and migrations, JWT registration and login endpoints, REST viewsets, templates, static assets, and backend tests. This established one application boundary: Django serves the pages and the API, while browser JavaScript handles interaction.
+2. **Brand and palette pass — `789e30f` (`Align PETAL branding and visual palette`).** The next commit aligned the visible project name and account copy with PETAL, revised the shared visual palette, and updated the existing templates and frontend styling together. Keeping colors in shared CSS variables made later visual iteration easier to manage consistently.
+3. **Current worktree redesign — uncommitted changes.** The current local CSS replaces the earlier compact layout with a more spacious, responsive dashboard: a floating rounded sidebar, clearer typographic hierarchy, roomier habit cards, and a blush-led set of design tokens. The dashboard markup now uses a photographic hero asset and includes a caption. These are observations about the present working tree; they are not represented as committed history.
+
+Several implementation choices support the product beyond its appearance:
+
+- **Per-user data boundaries:** habit and completion queries are filtered through the authenticated user. Completion serializers also reject habits owned by someone else.
+- **Database-level integrity:** unique constraints prevent duplicate habit titles per user and duplicate completion rows per habit and date.
+- **Idempotent onboarding:** default habits are created with `get_or_create`, so registration initializes a useful dashboard without duplicating starter records.
+- **Real progress calculations:** the dashboard endpoint derives daily and weekly counts from saved completion rows, using the selected date’s Monday-to-Sunday week.
+- **Separated browser responsibilities:** `api.js` handles authenticated requests and token refresh; `auth.js` handles account forms; `dashboard.js` renders dashboard data and wires habit actions.
+
+## Application architecture
+
+```mermaid
+flowchart LR
+    U[User] --> B[Browser]
+    B -->|Page request| DJ[Django application]
+    DJ --> URL[config/urls.py]
+    URL -->|/, login.html, register.html| T[HTML templates]
+    URL -->|/api/*| HURL[habits/urls.py]
+    DJ --> SF[Static files]
+    T -->|HTML, CSS, SVG, JavaScript| B
+    B -->|fetch + JWT| HURL
+    HURL --> V[DRF views and viewsets]
+    V --> S[Serializers and registration defaults]
+    S --> M[Habit and HabitCompletion models]
+    M --> DB[(SQLite)]
+    DB --> M
+    V -->|JSON response| B
+```
+
+A page request is routed by Django to a template, with CSS, JavaScript, and the lily SVG served from the configured static directory. The browser scripts send same-origin `fetch()` requests to the REST routes. DRF views enforce authentication and user-scoped querysets, serializers validate input, and Django models read or write SQLite records. Dashboard values are calculated from those stored records and returned as JSON.
 
 ## Project structure
 
 ```text
-petals/
+petal-habit-tracker/
 ├── README.md
 ├── .gitignore
+├── docs/
+│   └── screenshots/
+│       └── petal-dashboard.png
 ├── backend/
 │   ├── .env.example
 │   ├── requirements.txt
@@ -73,122 +124,123 @@ petals/
     ├── login.html
     ├── register.html
     ├── assets/
-    │   └── lily.svg
-    ├── css/
-    │   └── app.css
+    │   ├── lily.svg
+    │   └── petal-hero.jpeg
+    ├── css/app.css
     └── js/
         ├── api.js
         ├── auth.js
         └── dashboard.js
 ```
 
-`backend/config` contains Django settings and top-level URL routing. `backend/habits` contains the habit domain, API, default-habit setup, and database migrations. `frontend` contains Django-served templates and their static assets.
+`backend/config` configures Django, templates, SQLite, static files, and top-level routes. `backend/habits` contains the data models, API, onboarding defaults, migrations, and tests. `frontend` holds the templates and the CSS, JavaScript, and visual assets Django serves. The local virtual environment, `.env`, and SQLite database are excluded from Git.
 
-## Application architecture
-
-Django serves `frontend/index.html`, `login.html`, and `register.html` as templates, and exposes the files under `frontend` through Django's static files configuration. The browser scripts call same-origin `/api/` routes using `fetch()`. The API wrapper centralizes requests, attaches the JWT access token, attempts an access-token refresh after an expired-token response, and clears local tokens on logout or failed refresh.
-
-The application uses SQLite and two main models:
-
-- **Habit** belongs to a Django user and stores its title, description, category, icon, color, creation time, and active state. A database constraint prevents a user from having two habits with the same title.
-- **HabitCompletion** belongs to a habit and records a date and completion state. A database constraint prevents duplicate records for the same habit and date.
-
-Registration creates the six suggested habits using an idempotent `get_or_create` routine. Habit and completion querysets are scoped to the authenticated user. Dashboard totals and weekly percentages are calculated from persisted completion records for the requested date and its Monday-to-Sunday week.
-
-JWTs are stored in browser local storage for this local MVP. The backend configures 15-minute access tokens and 7-day refresh tokens with refresh-token rotation and blacklisting. For a production deployment, token storage and deployment security settings should be reviewed for the hosting environment.
-
-## Installation and setup
+## Getting started
 
 ### Requirements
 
-- macOS with Python 3.10 or newer
+- Python 3.10 or newer
 - `pip`
-- Node.js only if you want to run the JavaScript syntax checks
+- Node.js only if you want to run the optional JavaScript syntax checks
 
-### 1. Get the project and create a virtual environment
-
-From the project directory:
+### 1. Clone the repository
 
 ```bash
-cd backend
+git clone https://github.com/uznrbegum/petal-habit-tracker.git
+cd petal-habit-tracker/backend
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2. Install Python dependencies
+On Windows PowerShell, activate it with `\.venv\Scripts\Activate.ps1`.
+
+### 3. Install dependencies
 
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 3. Configure the environment
-
-Create a local environment file from the safe example:
+### 4. Configure local environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-Set `DJANGO_SECRET_KEY` in `backend/.env` to a private random value. One way to generate one on macOS is:
+Set `DJANGO_SECRET_KEY` in `backend/.env` to a private random value. For example:
 
 ```bash
 python -c 'import secrets; print(secrets.token_urlsafe(48))'
 ```
 
-The example enables Django debug mode for local development and allows `127.0.0.1` and `localhost`. Do not commit `backend/.env`.
+The example file enables Django debug mode for local development and allows `127.0.0.1` and `localhost`. Keep the real `.env` file private. `DJANGO_CORS_ALLOWED_ORIGINS` is optional; the standard setup serves frontend and API from the same origin.
 
-## Environment variables
-
-The backend loads these values from `backend/.env`:
-
-| Variable | Purpose | Example/default |
+| Variable | Purpose | Example default |
 | --- | --- | --- |
-| `DJANGO_SECRET_KEY` | Django signing and cryptographic operations; set a private random value for local use. | Safe placeholder in `.env.example` |
-| `DJANGO_DEBUG` | Enables Django debug mode for local development. | `True` in `.env.example` |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated hosts accepted by Django. | `127.0.0.1,localhost` |
-| `DJANGO_CORS_ALLOWED_ORIGINS` | Optional comma-separated origins for cross-origin requests. The app's frontend and API normally share one origin. | Defaults to local port `5500` origins in settings |
+| `DJANGO_SECRET_KEY` | Django signing key | Replace-me placeholder |
+| `DJANGO_DEBUG` | Local debug mode | `True` |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated permitted hosts | `127.0.0.1,localhost` |
+| `DJANGO_CORS_ALLOWED_ORIGINS` | Optional allowed browser origins | Local port `5500` origins in settings |
 
-Keep the real `backend/.env` private. The committed `.env.example` contains only a replace-me secret placeholder.
-
-### 4. Apply database migrations
+### 5. Apply migrations and run the server
 
 ```bash
 python manage.py migrate
-```
-
-### 5. Start the development server
-
-```bash
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Open **<http://127.0.0.1:8000/>**. Django serves the dashboard, account pages, API, CSS, JavaScript, and lily SVG from this address. Registration is at `/register.html`; login is at `/login.html`.
+Open **<http://127.0.0.1:8000/>**. Login and registration are at `/login.html` and `/register.html`.
 
-## API
+## API overview
 
-All API routes are under `/api/`. Registration, login, and token refresh are public. Logout, account details, habits, completions, and dashboard routes require a valid JWT access token in the `Authorization: Bearer <access-token>` header.
+All endpoints are under `/api/`. Registration, token login, and token refresh are public. The remaining routes require a JWT access token in the `Authorization: Bearer <access-token>` header.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/auth/register/` | Create an account and return access/refresh tokens; also creates its six default habits. |
-| `POST` | `/api/auth/token/` | Exchange username and password for JWTs. |
-| `POST` | `/api/auth/token/refresh/` | Refresh an access token. |
-| `POST` | `/api/auth/logout/` | Blacklist the supplied refresh token. |
-| `GET` | `/api/auth/me/` | Return the authenticated user's account details. |
-| `GET` | `/api/habits/` | List the current user's active habits. |
-| `POST` | `/api/habits/` | Create a habit for the current user. |
-| `GET`, `PUT`, `PATCH`, `DELETE` | `/api/habits/{id}/` | Retrieve, replace, update, or delete one of the current user's habits. |
-| `GET` | `/api/completions/` | List the current user's completion records. |
-| `POST` | `/api/completions/` | Record a completion for one of the current user's habits. |
-| `GET`, `PATCH`, `DELETE` | `/api/completions/{id}/` | Retrieve, update, or delete one of the current user's completion records. |
-| `GET` | `/api/dashboard/` | Return daily and weekly habit totals and completion percentages. |
+| `POST` | `/api/auth/register/` | Create an account, return JWTs, and initialize starter habits |
+| `POST` | `/api/auth/token/` | Sign in and obtain JWTs |
+| `POST` | `/api/auth/token/refresh/` | Refresh an access token |
+| `POST` | `/api/auth/logout/` | Blacklist the submitted refresh token |
+| `GET` | `/api/auth/me/` | Read the authenticated user profile |
+| `GET`, `POST` | `/api/habits/` | List or create the current user’s active habits |
+| `GET`, `PUT`, `PATCH`, `DELETE` | `/api/habits/{id}/` | Read, update, or delete one of the current user’s habits |
+| `GET`, `POST` | `/api/completions/` | List completion records or record a check-in |
+| `GET`, `PATCH`, `DELETE` | `/api/completions/{id}/` | Read, update, or remove a completion record |
+| `GET` | `/api/dashboard/` | Return daily habits and daily/weekly progress |
 
-The dashboard accepts an optional ISO date query parameter, for example `/api/dashboard/?date=2026-12-14`. The weekly window starts on Monday and ends on Sunday for that date.
+The dashboard accepts an optional ISO date, for example `/api/dashboard/?date=YYYY-MM-DD`. Weekly figures cover Monday through Sunday for that date.
 
-## Testing
+## Design system
 
-From `backend/`, activate the virtual environment and run:
+The current stylesheet defines the palette as CSS variables and combines warm neutrals with soft botanical green and blush accents. Serif display type contrasts with sans-serif interface text; rounded surfaces, subtle shadows, and a small lily SVG carry the visual identity.
+
+| Token | Current value | Use |
+| --- | --- | --- |
+| Soft white | `#FFFCFA` | Main background |
+| Cream white | `#F7F2F0` | Warm secondary surfaces |
+| Pale pistachio | `#E9EEE5` | Botanical and progress details |
+| Soft green | `#DDE6D9` | Supporting green accents |
+| Petal pink | `#E8C8CE` | Selected states and habit accents |
+| Dusty rose | `#B9828E` | Actions and emphasis |
+| Deep rose | `#98616F` | Deeper rose details |
+| Warm cocoa | `#554945` | Main text |
+| Soft taupe | `#82736E` | Supporting text |
+
+## Verification
+
+Verified during this documentation update:
+
+- `python manage.py check` — passed with no issues.
+- `python manage.py test` — all 11 backend tests passed.
+- `node --check` for `api.js`, `auth.js`, and `dashboard.js` — passed.
+- The dashboard screenshot was captured from the running Django application in a desktop browser; it shows the current dashboard layout and database-backed progress.
+
+Run the checks from `backend/` with the virtual environment activated:
 
 ```bash
 python manage.py check
@@ -198,35 +250,15 @@ node --check ../frontend/js/auth.js
 node --check ../frontend/js/dashboard.js
 ```
 
-Verified during documentation preparation: Django system checks passed, all **11 backend tests passed**, and all three JavaScript syntax checks completed successfully. The tests cover default-habit initialization, registration and JWT flows, per-user access, habit and completion operations, dashboard calculations, and Django page/static-file configuration.
-
-## Design system
-
-PETAL uses a light botanical palette. Soft white and cream white form the page and card surfaces, pale pistachio and soft green add restrained detail, and petal pink and dusty rose bring warmth to actions and selected states. Warm cocoa keeps text readable while green remains a subtle supporting color.
-
-| Color | Hex | Role |
-| --- | --- | --- |
-| Soft White | `#FFFCFA` | Main page background |
-| Cream White | `#F8F5F2` | Cards and secondary surfaces |
-| Pale Pistachio | `#DCE6D5` | Selected cards, progress areas, and subtle details |
-| Soft Green | `#C8D8C0` | Light navigation and botanical details |
-| Petal Pink | `#E5B5C0` | Primary actions and selected states |
-| Dusty Rose | `#C98F9D` | Action hover states and small emphasis |
-| Deep Rose | `#A96F7B` | Deeper pink details |
-| Warm Cocoa | `#62534B` | Main text |
-
-The interface pairs serif display headings with sans-serif body text, rounded cards, restrained shadows, and a small lily SVG mark.
-
 ## Future improvements
 
-These are ideas for future development, not features currently included:
+Possible next steps, not current features:
 
-- Add screenshots and a short product walkthrough.
-- Add password reset and email verification flows.
-- Improve deployment configuration, security headers, and production database support.
-- Add reminders or optional habit scheduling.
-- Add longer-range progress summaries and data export.
+- Add password reset and email verification.
+- Review token storage and deployment security for a production environment.
+- Add optional habit schedules, reminders, and longer-range progress summaries.
+- Add a production database and deployment configuration.
 
-## Author
+---
 
-PETAL is presented as a personal software development portfolio project.
+<div align="center"><sub>Built as a personal full-stack software development project.</sub></div>
